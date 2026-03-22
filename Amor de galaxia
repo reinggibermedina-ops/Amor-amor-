@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Te amo, Briyidth - Galaxia de Amor</title>
+    <style>
+        /* ESTILOS BASE */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #001d3d 0%, #000814 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* TEXTO CENTRAL */
+        .content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 4rem;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 40px rgba(0, 180, 216, 0.6);
+            margin: 0;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        /* PANEL DE CONTROL */
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 20;
+            backdrop-filter: blur(5px);
+            font-size: 0.8rem;
+        }
+
+        .controls h3 { margin-top: 0; color: #00b4d8; }
+        .control-group { margin-bottom: 10px; }
+        label { display: block; margin-bottom: 5px; }
+        input[type="range"] { width: 100%; cursor: pointer; }
+
+        .footer {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            opacity: 0.5;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container">
+        <canvas id="galaxyCanvas"></canvas>
+    </div>
+
+    <div class="content">
+        <h1 id="main-text">Te amo, Briyidth</h1>
+    </div>
+
+    <div class="controls">
+        <h3>✨ Configuración Cósmica</h3>
+        <div class="control-group">
+            <label>Velocidad de rotación:</label>
+            <input type="range" id="speed" min="1" max="10" value="2">
+        </div>
+        <div class="control-group">
+            <label>Brillo del texto:</label>
+            <input type="range" id="glow" min="5" max="50" value="20">
+        </div>
+        <div class="control-group">
+            <label>Escala del texto:</label>
+            <input type="range" id="scale" min="5" max="20" value="10">
+        </div>
+        <button onclick="resetControls()" style="width:100%; cursor:pointer; background:#00b4d8; border:none; color:white; padding:5px; border-radius:3px;">Restablecer</button>
+    </div>
+
+    <div class="footer">
+        By AnthZz Berrocal | BerMatMods
+    </div>
+
+    <script>
+        const canvas = document.getElementById('galaxyCanvas');
+        const ctx = canvas.getContext('2d');
+        const textElement = document.getElementById('main-text');
+        
+        let width, height, stars = [];
+        const starCount = 400;
+
+        // Inputs
+        const speedInput = document.getElementById('speed');
+        const glowInput = document.getElementById('glow');
+        const scaleInput = document.getElementById('scale');
+
+        function init() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            
+            stars = [];
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * width - width / 2,
+                    y: Math.random() * height - height / 2,
+                    z: Math.random() * width,
+                    size: Math.random() * 1.5,
+                    color: `hsl(${Math.random() * 50 + 180}, 80%, 80%)`
+                });
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = '#000814';
+            ctx.fillRect(0, 0, width, height);
+            
+            ctx.save();
+            ctx.translate(width / 2, height / 2);
+            
+            const speed = speedInput.value * 0.5;
+
+            stars.forEach(star => {
+                star.z -= speed;
+                if (star.z <= 0) star.z = width;
+
+                const sx = (star.x / star.z) * width;
+                const sy = (star.y / star.z) * height;
+                const size = (1 - star.z / width) * 3;
+
+                ctx.beginPath();
+                ctx.fillStyle = star.color;
+                ctx.arc(sx, sy, size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.restore();
+
+            // Aplicar efectos al texto dinámicamente
+            textElement.style.textShadow = `0 0 ${glowInput.value}px rgba(255,255,255,0.8), 0 0 ${glowInput.value*2}px rgba(0, 180, 216, 0.6)`;
+            textElement.style.transform = `scale(${scaleInput.value / 10})`;
+
+            requestAnimationFrame(draw);
+        }
+
+        function resetControls() {
+            speedInput.value = 2;
+            glowInput.value = 20;
+            scaleInput.value = 10;
+        }
+
+        window.addEventListener('resize', init);
+        init();
+        draw();
+    </script>
+</body>
+</html>
